@@ -81,9 +81,18 @@
             // 1. Automatically try to open the App
             window.location.href = deepLink;
 
-            // 2. Fallback: If app is not installed, redirect to App Store after 3.5 seconds
-            const fallback = setTimeout(function() {
-                window.location.href = "https://apps.apple.com/app/id6756538182";
+            // 2. Fallback: if the app is not installed, open this device's store after 3.5 seconds.
+            // iPadOS reports itself as a Mac, so touch support tells it apart.
+            const ua = navigator.userAgent;
+            const appStore = "https://apps.apple.com/app/id6756538182";
+            const playStore = "https://play.google.com/store/apps/details?id=com.taylanhanrecep.israapp";
+            const isAndroid = /Android/i.test(ua);
+            const isApple = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+            const store = isAndroid ? playStore : isApple ? appStore : null;
+
+            // On a computer there is no store to guess, so the two links below stay on screen.
+            const fallback = store && setTimeout(function() {
+                window.location.href = store;
             }, 3500);
 
             // 3. Clear timer if the app opens (window loses focus)
@@ -104,7 +113,9 @@
         
         <div class="footer">
             If the app does not open automatically, click the button above.<br>
-            New users will be redirected to the App Store.
+            New users will be redirected to their app store.<br>
+            <a href="https://apps.apple.com/app/id6756538182">App Store</a> &middot;
+            <a href="https://play.google.com/store/apps/details?id=com.taylanhanrecep.israapp">Google Play</a>
         </div>
     </div>
 
